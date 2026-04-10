@@ -4,24 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Vanderpump Strands - SUR Platinum Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
             /* SUR x NYT Editorial Palette - Updated Colors */
             --sur-purple: #23022e;
-            --sur-purple-overlay: rgba(35, 2, 46, 0.9); /* Translucent moody overlay to ensure text readability against image */
+            --sur-purple-overlay: rgba(35, 2, 46, 0.3); 
             
             --theme-box-bg: rgba(20, 2, 28, 0.95);
             --text-color: #ffffff;
 
-            /* Spangram Gold (Only for spangram) */
+            /* Gold Palette */
             --gold-light: #f8e5a3;
             --gold-solid: #d4af37;
             --gold-gradient: linear-gradient(135deg, #F9D976 0%, #E8B548 50%, #C19A44 100%);
-            
-            /* SUR Silver/Lavender (For normal connected words - high contrast) */
-            --sur-silver-light: #fdfdfd;
-            --sur-silver-border: #8b6e8a; /* Deep lavender/platinum border */
-            --sur-silver-gradient: linear-gradient(135deg, #ffffff 0%, #ede3f0 60%, #c9adc5 100%);
+            --gold-translucent: rgba(212, 175, 55, 0.4); 
         }
 
         body {
@@ -33,21 +30,32 @@
             padding: 30px 20px;
             min-height: 100vh; 
             
-            /* Fallback color if image doesn't load */
             background-color: var(--sur-purple); 
-            
-            /* Integrating custom background image */
-            background-image: var(--sur-purple-overlay), url('background.png');
+            background-image: linear-gradient(var(--sur-purple-overlay), var(--sur-purple-overlay)), url('background.png');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            background-attachment: fixed; /* Parallax feel, standard in luxury web design */
+            background-attachment: fixed; 
 
             color: var(--text-color);
             touch-action: none; 
             user-select: none;
             -webkit-tap-highlight-color: transparent;
             box-sizing: border-box;
+        }
+
+        /* Slightly thicker gold border around the entire screen (2px) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 15px; 
+            left: 15px; 
+            right: 15px; 
+            bottom: 15px;
+            border: 2px solid var(--gold-solid);
+            pointer-events: none; 
+            z-index: 9999;
+            opacity: 0.6;
         }
 
         .container {
@@ -70,7 +78,7 @@
         }
 
         .theme-box {
-            border: 2px solid var(--sur-silver-border); /* Switched box border to silver/lavender */
+            border: 1px solid var(--gold-solid); 
             background: var(--theme-box-bg);
             border-radius: 6px; 
             overflow: hidden;
@@ -82,21 +90,21 @@
         }
 
         .theme-header {
-            background-color: rgba(0, 0, 0, 0.6);
-            color: var(--sur-silver-light);
+            background: var(--gold-gradient);
+            color: #000; 
             padding: 12px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: 2px;
             text-transform: uppercase;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid var(--gold-solid);
         }
 
         .theme-title {
             padding: 24px 20px;
             font-size: 24px;
             font-family: 'Georgia', 'Playfair Display', serif; 
-            color: var(--sur-silver-light);
+            color: var(--gold-light);
             font-weight: normal;
             font-style: italic;
         }
@@ -109,7 +117,7 @@
         }
 
         .progress strong {
-            color: var(--sur-silver-light);
+            color: var(--gold-light);
         }
 
         .hint-meter {
@@ -147,12 +155,11 @@
         }
 
         .hint-btn.active {
-            /* Active button uses the Platinum look */
-            background: var(--sur-silver-gradient);
+            background: var(--gold-gradient);
             border: 1px solid #fff;
             color: #000;
             cursor: pointer;
-            box-shadow: 0 6px 20px rgba(237, 227, 240, 0.4);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
         }
 
         .hint-btn.active:active {
@@ -187,7 +194,7 @@
             font-weight: 700;
             border-radius: 50%;
             cursor: pointer;
-            background: #fff; /* Crisp white cells for maximum legibility */
+            background: #fff; 
             color: #000;
             position: relative;
             z-index: 3;
@@ -198,20 +205,17 @@
         }
 
         .cell.active {
-            /* Current active line highlight */
-            background: #dcd0df; /* Slight purple hue */
+            background: #f8e5a3; 
             transform: scale(1.1);
         }
 
-        /* Update: Found standard theme words now use Silver/Lavender Platinum look */
         .cell.found {
-            background: var(--sur-silver-gradient);
-            border: 2px solid var(--sur-silver-border); 
-            color: #000;
-            box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), 0 6px 12px rgba(0,0,0,0.6);
+            background: var(--gold-translucent);
+            border: 2px solid var(--gold-solid); 
+            color: #fff; 
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), 0 6px 12px rgba(0,0,0,0.6);
         }
 
-        /* Update: Only the spangram retains the gold look */
         .cell.spangram {
             background: var(--gold-gradient);
             border: 2px solid #9e7f1c; 
@@ -250,9 +254,9 @@
             transition: stroke-dasharray 0.5s ease;
         }
 
-        .line-active { stroke: rgba(255, 255, 255, 0.4); } /* Active drag line */
-        .line-found { stroke: rgba(237, 227, 240, 0.6); } /* Found theme word line - subtle silver */
-        .line-spangram { stroke: var(--gold-solid); }  /* Found Spangram line - gold */
+        .line-active { stroke: rgba(255, 255, 255, 0.4); } 
+        .line-found { stroke: var(--gold-translucent); } 
+        .line-spangram { stroke: var(--gold-solid); }  
 
         /* Toast Notifications */
         #toast {
@@ -261,8 +265,8 @@
             left: 50%;
             transform: translateX(-50%);
             background: var(--theme-box-bg);
-            border: 1px solid var(--sur-silver-border);
-            color: var(--sur-silver-light);
+            border: 1px solid var(--gold-solid);
+            color: var(--gold-light);
             padding: 14px 30px;
             border-radius: 40px;
             font-weight: 700;
@@ -273,6 +277,42 @@
             pointer-events: none;
             z-index: 10;
             box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        /* Bottom Play Again Button */
+        .bottom-controls {
+            flex-basis: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .bottom-controls.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .play-again-btn {
+            padding: 16px 50px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: var(--gold-gradient); 
+            color: #000;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+        }
+
+        .play-again-btn:hover {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+            transform: translateY(-2px);
         }
 
         /* VIP Win Modal */
@@ -298,6 +338,25 @@
             max-width: 420px;
             width: 90%;
             border: 2px solid var(--gold-solid);
+            position: relative; /* Needed for the absolute positioning of the close button */
+        }
+
+        /* The Close Button (X) */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: var(--gold-solid);
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, color 0.2s ease;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.2);
+            color: var(--gold-light);
         }
 
         .modal-content h2 {
@@ -327,26 +386,6 @@
             letter-spacing: -2px;
         }
 
-        .modal-content button {
-            padding: 16px 45px;
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            background: var(--gold-gradient); 
-            color: #000;
-            border: none;
-            border-radius: 40px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
-        }
-
-        .modal-content button:hover {
-            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
-            transform: translateY(-2px);
-        }
-
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(30px) scale(0.9); }
             to { opacity: 1; transform: translateY(0) scale(1); }
@@ -359,10 +398,11 @@
 
     <div id="win-modal" class="modal">
         <div class="modal-content">
+            <span class="close-btn" id="close-modal">&times;</span>
             <h2>You Won!</h2>
             <p>PUMP RULES! 🍸</p>
             <div class="time-display" id="win-time">00:00</div>
-            <button onclick="location.reload()">Play Again</button>
+            <button class="play-again-btn" onclick="location.reload()">Play Again</button>
         </div>
     </div>
 
@@ -388,6 +428,10 @@
         <div class="right-panel">
             <svg id="svg-layer"></svg>
             <div class="grid" id="grid"></div>
+        </div>
+
+        <div class="bottom-controls" id="bottom-controls">
+            <button class="play-again-btn" onclick="location.reload()">Play Again</button>
         </div>
     </div>
 
@@ -432,6 +476,8 @@
         const toastEl = document.getElementById('toast');
         const winModal = document.getElementById('win-modal');
         const winTimeEl = document.getElementById('win-time');
+        const closeModalBtn = document.getElementById('close-modal');
+        const bottomControls = document.getElementById('bottom-controls');
 
         totalEl.innerText = themeWords.length;
 
@@ -443,6 +489,7 @@
             gridEl.appendChild(cell);
         });
 
+        // Event Listeners
         gridEl.addEventListener('mousedown', handleStart);
         gridEl.addEventListener('touchstart', handleStart, { passive: false });
         document.addEventListener('mousemove', handleMove);
@@ -451,6 +498,12 @@
         document.addEventListener('touchend', handleEnd);
         window.addEventListener('resize', updateSVG);
         hintBtn.addEventListener('click', useHint);
+
+        // Close Modal Logic
+        closeModalBtn.addEventListener('click', () => {
+            winModal.style.display = 'none';
+            bottomControls.classList.add('visible');
+        });
 
         function formatTime(ms) {
             const totalSeconds = Math.floor(ms / 1000);
@@ -598,11 +651,39 @@
             setTimeout(() => { toastEl.style.opacity = 0; }, 2000);
         }
 
+        function fireConfetti() {
+            const duration = 3000;
+            const end = Date.now() + duration;
+            const goldColors = ['#f8e5a3', '#d4af37', '#e8b548', '#c19a44'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: goldColors
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: goldColors
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
         function handleWin() {
             endTime = Date.now();
             const timeTaken = formatTime(endTime - startTime);
             winTimeEl.innerText = timeTaken;
             winModal.style.display = 'flex';
+            fireConfetti(); // Trigger the gold confetti shower!
         }
 
         function updateGridVisuals() {
