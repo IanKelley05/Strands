@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vanderpump Strands - SUR Platinum Edition</title>
+    <style>
+        :root {
+            /* SUR x NYT Editorial Palette - Updated Colors */
+            --sur-purple: #23022e;
+            --sur-purple-overlay: rgba(35, 2, 46, 0.9); /* Translucent moody overlay to ensure text readability against image */
+            
+            --theme-box-bg: rgba(20, 2, 28, 0.95);
+            --text-color: #ffffff;
+
+            /* Spangram Gold (Only for spangram) */
+            --gold-light: #f8e5a3;
+            --gold-solid: #d4af37;
+            --gold-gradient: linear-gradient(135deg, #F9D976 0%, #E8B548 50%, #C19A44 100%);
+            
+            /* SUR Silver/Lavender (For normal connected words - high contrast) */
+            --sur-silver-light: #fdfdfd;
+            --sur-silver-border: #8b6e8a; /* Deep lavender/platinum border */
+            --sur-silver-gradient: linear-gradient(135deg, #ffffff 0%, #ede3f0 60%, #c9adc5 100%);
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center; 
+            margin: 0;
+            padding: 30px 20px;
+            min-height: 100vh; 
+            
+            /* Fallback color if image doesn't load */
+            background-color: var(--sur-purple); 
+            
+            /* Integrating custom background image */
+            background-image: var(--sur-purple-overlay), url('background.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed; /* Parallax feel, standard in luxury web design */
+
+            color: var(--text-color);
+            touch-action: none; 
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        .container {
+            display: flex;
+            max-width: 950px;
+            width: 100%;
+            gap: 60px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center; 
+        }
+
+        /* Left Panel Styling */
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .theme-box {
+            border: 2px solid var(--sur-silver-border); /* Switched box border to silver/lavender */
+            background: var(--theme-box-bg);
+            border-radius: 6px; 
+            overflow: hidden;
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+        }
+
+        .theme-header {
+            background-color: rgba(0, 0, 0, 0.6);
+            color: var(--sur-silver-light);
+            padding: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-title {
+            padding: 24px 20px;
+            font-size: 24px;
+            font-family: 'Georgia', 'Playfair Display', serif; 
+            color: var(--sur-silver-light);
+            font-weight: normal;
+            font-style: italic;
+        }
+
+        .progress {
+            font-size: 18px;
+            margin-bottom: 25px;
+            color: #d1b8dc;
+            font-weight: 300;
+        }
+
+        .progress strong {
+            color: var(--sur-silver-light);
+        }
+
+        .hint-meter {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .dot {
+            font-size: 26px;
+            opacity: 0.2;
+            filter: grayscale(100%);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dot.filled {
+            opacity: 1;
+            filter: none;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
+        }
+
+        .hint-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 14px 45px;
+            font-size: 15px;
+            color: #aaa;
+            cursor: not-allowed;
+            transition: all 0.4s ease;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .hint-btn.active {
+            /* Active button uses the Platinum look */
+            background: var(--sur-silver-gradient);
+            border: 1px solid #fff;
+            color: #000;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(237, 227, 240, 0.4);
+        }
+
+        .hint-btn.active:active {
+            transform: scale(0.97);
+        }
+
+        /* Right Panel & Grid Styling */
+        .right-panel {
+            flex: 1;
+            min-width: 320px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 20px; 
+            position: relative;
+            z-index: 2;
+        }
+
+        .cell {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            font-weight: 700;
+            border-radius: 50%;
+            cursor: pointer;
+            background: #fff; /* Crisp white cells for maximum legibility */
+            color: #000;
+            position: relative;
+            z-index: 3;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+            border: 2px solid transparent; 
+        }
+
+        .cell.active {
+            /* Current active line highlight */
+            background: #dcd0df; /* Slight purple hue */
+            transform: scale(1.1);
+        }
+
+        /* Update: Found standard theme words now use Silver/Lavender Platinum look */
+        .cell.found {
+            background: var(--sur-silver-gradient);
+            border: 2px solid var(--sur-silver-border); 
+            color: #000;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), 0 6px 12px rgba(0,0,0,0.6);
+        }
+
+        /* Update: Only the spangram retains the gold look */
+        .cell.spangram {
+            background: var(--gold-gradient);
+            border: 2px solid #9e7f1c; 
+            color: #000;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.5), 0 6px 12px rgba(0,0,0,0.6);
+            text-shadow: 0 1px 1px rgba(255,255,255,0.4);
+        }
+
+        .cell.hint-anim {
+            animation: hintPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            border: 2px solid #fff;
+        }
+
+        @keyframes hintPulse {
+            0% { box-shadow: 0 0 0 0px rgba(255, 255, 255, 0.7); }
+            50% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0px rgba(255, 255, 255, 0); }
+        }
+
+        /* Connecting Lines */
+        #svg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        polyline {
+            fill: none;
+            stroke-width: 14px; 
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke-dasharray 0.5s ease;
+        }
+
+        .line-active { stroke: rgba(255, 255, 255, 0.4); } /* Active drag line */
+        .line-found { stroke: rgba(237, 227, 240, 0.6); } /* Found theme word line - subtle silver */
+        .line-spangram { stroke: var(--gold-solid); }  /* Found Spangram line - gold */
+
+        /* Toast Notifications */
+        #toast {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--theme-box-bg);
+            border: 1px solid var(--sur-silver-border);
+            color: var(--sur-silver-light);
+            padding: 14px 30px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        /* VIP Win Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 2, 21, 0.7);
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-content {
+            background: var(--theme-box-bg);
+            padding: 60px 50px;
+            border-radius: 12px; 
+            text-align: center;
+            box-shadow: 0 20px 70px rgba(0,0,0,0.9);
+            max-width: 420px;
+            width: 90%;
+            border: 2px solid var(--gold-solid);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            font-size: 42px;
+            color: var(--gold-light);
+            margin-bottom: 5px;
+            font-family: 'Georgia', 'Playfair Display', serif;
+            font-weight: normal;
+        }
+
+        .modal-content p {
+            font-size: 18px;
+            color: #d1b8dc;
+            margin-bottom: 35px;
+            font-family: 'Georgia', 'Playfair Display', serif;
+            font-style: italic;
+        }
+
+        .time-display {
+            font-size: 62px;
+            font-weight: 300;
+            color: var(--gold-solid);
+            text-shadow: 0 0 25px rgba(212, 175, 55, 0.5); 
+            margin: 25px 0 40px 0;
+            font-family: 'Helvetica Neue', sans-serif;
+            letter-spacing: -2px;
+        }
+
+        .modal-content button {
+            padding: 16px 45px;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: var(--gold-gradient); 
+            color: #000;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+        }
+
+        .modal-content button:hover {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast"></div>
+
+    <div id="win-modal" class="modal">
+        <div class="modal-content">
+            <h2>You Won!</h2>
+            <p>PUMP RULES! 🍸</p>
+            <div class="time-display" id="win-time">00:00</div>
+            <button onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="theme-box">
+                <div class="theme-header">TODAY'S THEME</div>
+                <div class="theme-title">Raise your glasses</div>
+            </div>
+            
+            <div class="progress">
+                <strong id="found-count">0</strong> of <strong id="total-count">9</strong> theme words found.
+            </div>
+
+            <div class="hint-meter" id="hint-meter">
+                <div class="dot">🍸</div>
+                <div class="dot">🍸</div>
+                <div class="dot">🍸</div>
+            </div>
+            <button class="hint-btn" id="hint-btn">Hint 🌹</button>
+        </div>
+
+        <div class="right-panel">
+            <svg id="svg-layer"></svg>
+            <div class="grid" id="grid"></div>
+        </div>
+    </div>
+
+    <script>
+        const letters = [
+            "E", "Q", "U", "I", "L", "A",
+            "T", "S", "T", "A", "M", "U",
+            "P", "A", "A", "P", "D", "P",
+            "S", "C", "S", "N", "C", "O",
+            "W", "M", "U", "H", "V", "L",
+            "O", "I", "R", "E", "E", "A",
+            "R", "A", "D", "R", "S", "E",
+            "M", "M", "I", "A", "M", "A"
+        ];
+
+        const themeWords = [
+            { id: 0, word: "SCANDOVAL", path: [18, 19, 14, 21, 16, 23, 28, 35, 29], spangram: true },
+            { id: 1, word: "TEQUILA", path: [6, 0, 1, 2, 3, 4, 5], spangram: false },
+            { id: 2, word: "PASTA", path: [12, 13, 7, 8, 9], spangram: false },
+            { id: 3, word: "PUMP", path: [17, 11, 10, 15], spangram: false },
+            { id: 4, word: "SUR", path: [20, 26, 32], spangram: false },
+            { id: 5, word: "CHEESE", path: [22, 27, 33, 34, 40, 41], spangram: false },
+            { id: 6, word: "WORM", path: [24, 30, 36, 42], spangram: false },
+            { id: 7, word: "MIAMI", path: [25, 31, 37, 43, 44], spangram: false },
+            { id: 8, word: "DRAMA", path: [38, 39, 45, 46, 47], spangram: false }
+        ];
+
+        let isDrawing = false;
+        let currentPath = [];
+        let foundWordIds = [];
+        let hintProgress = 0;
+        let activeHintWordId = null;
+        let startTime = Date.now();
+        let endTime = null;
+
+        const gridEl = document.getElementById('grid');
+        const svgLayer = document.getElementById('svg-layer');
+        const hintBtn = document.getElementById('hint-btn');
+        const hintDots = document.querySelectorAll('.dot');
+        const countEl = document.getElementById('found-count');
+        const totalEl = document.getElementById('total-count');
+        const toastEl = document.getElementById('toast');
+        const winModal = document.getElementById('win-modal');
+        const winTimeEl = document.getElementById('win-time');
+
+        totalEl.innerText = themeWords.length;
+
+        letters.forEach((letter, index) => {
+            const cell = document.createElement('div');
+            cell.classList.add('cell');
+            cell.dataset.index = index;
+            cell.innerText = letter;
+            gridEl.appendChild(cell);
+        });
+
+        gridEl.addEventListener('mousedown', handleStart);
+        gridEl.addEventListener('touchstart', handleStart, { passive: false });
+        document.addEventListener('mousemove', handleMove);
+        document.addEventListener('touchmove', handleMove, { passive: false });
+        document.addEventListener('mouseup', handleEnd);
+        document.addEventListener('touchend', handleEnd);
+        window.addEventListener('resize', updateSVG);
+        hintBtn.addEventListener('click', useHint);
+
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function getCellIndexFromEvent(e) {
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            const el = document.elementFromPoint(clientX, clientY);
+            if (el && el.classList.contains('cell')) {
+                return parseInt(el.dataset.index);
+            }
+            return null;
+        }
+
+        function isAdjacent(idx1, idx2) {
+            if (idx1 === null || idx2 === null) return false;
+            const r1 = Math.floor(idx1 / 6), c1 = idx1 % 6;
+            const r2 = Math.floor(idx2 / 6), c2 = idx2 % 6;
+            return Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1 && !(r1 === r2 && c1 === c2);
+        }
+
+        function handleStart(e) {
+            const idx = getCellIndexFromEvent(e);
+            if (idx !== null) {
+                isDrawing = true;
+                currentPath = [idx];
+                updateGridVisuals();
+            }
+        }
+
+        function handleMove(e) {
+            if (!isDrawing) return;
+            e.preventDefault(); 
+            
+            const idx = getCellIndexFromEvent(e);
+            if (idx !== null && currentPath[currentPath.length - 1] !== idx) {
+                if (currentPath.length > 1 && currentPath[currentPath.length - 2] === idx) {
+                    currentPath.pop();
+                    updateGridVisuals();
+                } 
+                else if (isAdjacent(currentPath[currentPath.length - 1], idx) && !currentPath.includes(idx)) {
+                    currentPath.push(idx);
+                    updateGridVisuals();
+                }
+            }
+        }
+
+        function handleEnd(e) {
+            if (!isDrawing) return;
+            isDrawing = false;
+            validatePath();
+        }
+
+        async function validatePath() {
+            if (currentPath.length < 2) {
+                resetPath();
+                return;
+            }
+
+            const pathStr = currentPath.join(',');
+            const revPathStr = [...currentPath].reverse().join(',');
+            const wordBuilt = currentPath.map(i => letters[i]).join('');
+
+            let matchedTheme = themeWords.find(t => t.path.join(',') === pathStr || t.path.join(',') === revPathStr);
+
+            if (matchedTheme) {
+                if (foundWordIds.includes(matchedTheme.id)) {
+                    showToast("Already found!");
+                } else {
+                    foundWordIds.push(matchedTheme.id);
+                    countEl.innerText = foundWordIds.length;
+                    
+                    if (activeHintWordId === matchedTheme.id) {
+                        activeHintWordId = null;
+                    }
+                    
+                    if (foundWordIds.length === themeWords.length) {
+                        setTimeout(handleWin, 800); 
+                    }
+                }
+            } 
+            else if (currentPath.length >= 4) {
+                const checkWord = wordBuilt;
+                fetch(`https://api.datamuse.com/words?sp=${checkWord}&max=1`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.length > 0 && data[0].word.toUpperCase() === checkWord) {
+                            addHintProgress();
+                        }
+                    }).catch(err => console.error("Dictionary check failed", err));
+            }
+
+            resetPath();
+        }
+
+        function addHintProgress() {
+            if (hintProgress < 3 && activeHintWordId === null) {
+                hintProgress++;
+                updateHintMeter();
+            }
+            if (hintProgress === 3) {
+                hintBtn.classList.add('active');
+            }
+        }
+
+        function useHint() {
+            if (hintProgress < 3 || activeHintWordId !== null) return;
+            
+            const unfound = themeWords.find(t => !foundWordIds.includes(t.id));
+            if (unfound) {
+                hintProgress = 0;
+                updateHintMeter();
+                hintBtn.classList.remove('active');
+                
+                activeHintWordId = unfound.id;
+                updateGridVisuals();
+            }
+        }
+
+        function updateHintMeter() {
+            hintDots.forEach((dot, index) => {
+                if (index < hintProgress) dot.classList.add('filled');
+                else dot.classList.remove('filled');
+            });
+        }
+
+        function resetPath() {
+            currentPath = [];
+            updateGridVisuals();
+        }
+
+        function showToast(msg) {
+            toastEl.innerText = msg;
+            toastEl.style.opacity = 1;
+            setTimeout(() => { toastEl.style.opacity = 0; }, 2000);
+        }
+
+        function handleWin() {
+            endTime = Date.now();
+            const timeTaken = formatTime(endTime - startTime);
+            winTimeEl.innerText = timeTaken;
+            winModal.style.display = 'flex';
+        }
+
+        function updateGridVisuals() {
+            const cells = document.querySelectorAll('.cell');
+            
+            cells.forEach(cell => {
+                cell.className = 'cell';
+            });
+
+            themeWords.forEach(theme => {
+                if (foundWordIds.includes(theme.id)) {
+                    theme.path.forEach(idx => {
+                        cells[idx].classList.add('found');
+                        if (theme.spangram) cells[idx].classList.add('spangram');
+                    });
+                }
+            });
+
+            if (activeHintWordId !== null) {
+                const hintTheme = themeWords.find(t => t.id === activeHintWordId);
+                if (hintTheme) {
+                    hintTheme.path.forEach(idx => {
+                        cells[idx].classList.add('hint-anim');
+                    });
+                }
+            }
+
+            currentPath.forEach(idx => {
+                cells[idx].classList.add('active');
+            });
+
+            updateSVG();
+        }
+
+        function updateSVG() {
+            svgLayer.innerHTML = '';
+            
+            themeWords.forEach(theme => {
+                if (foundWordIds.includes(theme.id)) {
+                    drawPolyline(theme.path, theme.spangram ? 'line-spangram' : 'line-found');
+                }
+            });
+
+            if (currentPath.length > 1) {
+                drawPolyline(currentPath, 'line-active');
+            }
+        }
+
+        function drawPolyline(pathArray, className) {
+            const cells = document.querySelectorAll('.cell');
+            const svgRect = svgLayer.getBoundingClientRect();
+            
+            const points = pathArray.map(idx => {
+                const rect = cells[idx].getBoundingClientRect();
+                const x = rect.left + rect.width / 2 - svgRect.left;
+                const y = rect.top + rect.height / 2 - svgRect.top;
+                return `${x},${y}`;
+            }).join(' ');
+
+            const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            polyline.setAttribute('points', points);
+            polyline.setAttribute('class', className);
+            svgLayer.appendChild(polyline);
+        }
+    </script>
+</body>
+</html>
