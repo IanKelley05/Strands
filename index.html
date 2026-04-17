@@ -622,14 +622,31 @@
         function useHint() {
             if (hintProgress < 3 || activeHintWordId !== null) return;
             
-            const unfound = themeWords.find(t => !foundWordIds.includes(t.id));
-            if (unfound) {
-                hintProgress = 0;
-                updateHintMeter();
-                hintBtn.classList.remove('active');
-                
-                activeHintWordId = unfound.id;
-                updateGridVisuals();
+            // 1. Get all words that haven't been found yet
+            const unfound = themeWords.filter(t => !foundWordIds.includes(t.id));
+            
+            if (unfound.length > 0) {
+                let hintTarget;
+
+                // 2. If there's more than one word left, pick a random one that ISN'T the spangram
+                if (unfound.length > 1) {
+                    const nonSpangrams = unfound.filter(t => !t.spangram);
+                    // Just in case the only things left are spangrams (unlikely with your current setup)
+                    const pool = nonSpangrams.length > 0 ? nonSpangrams : unfound;
+                    hintTarget = pool[Math.floor(Math.random() * pool.length)];
+                } else {
+                    // 3. If it's the literally the last word, give them whatever is left (including the spangram)
+                    hintTarget = unfound[0];
+                }
+
+                if (hintTarget) {
+                    hintProgress = 0;
+                    updateHintMeter();
+                    hintBtn.classList.remove('active');
+                    
+                    activeHintWordId = hintTarget.id;
+                    updateGridVisuals();
+                }
             }
         }
 
